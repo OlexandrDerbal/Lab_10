@@ -19,3 +19,10 @@ htmlcov/
 
 *.sqlite3
 *.sqlite3-*
+
+.env.*
+!.env.example
+*.pem
+*.key
+.ruff_cache/
+~$*

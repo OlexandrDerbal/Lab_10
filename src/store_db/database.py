@@ -5,7 +5,9 @@ from typing import Any
 from sqlalchemy import Engine, URL, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
 
-DB = Path("shop.sqlite3")
+from online_store.config import get_settings
+
+DB = get_settings().path
 
 
 def configure(conn: sqlite3.Connection, record: Any) -> None:
