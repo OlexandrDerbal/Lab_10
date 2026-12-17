@@ -11,8 +11,7 @@ Row = tuple[int, dict[str, str]]
 def read_rows(path: Path) -> Generator[Row, None, None]:
     try:
         with path.open(encoding="utf-8-sig", newline="") as file:
-            reader = csv.DictReader(file, strict=True, restval="",
-                                    restkey="_extra")
+            reader = csv.DictReader(file, strict=True, restval="", restkey="_extra")
             if reader.fieldnames != HEADER:
                 raise InputError("Неправильний заголовок CSV")
             for row in reader:

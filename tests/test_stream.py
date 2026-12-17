@@ -32,9 +32,17 @@ class StreamTests(unittest.TestCase):
             list(batches([], 0))
 
     def test_validation(self) -> None:
-        rows = [",".join(HEADER), '1,"Кабель, USB", Техніка ,10.50,2',
-                "2,B,C,-1,2", "3,A,B,1,-3", "4,A,B,1,2.5",
-                "5,A,B,NaN,1", "6,A,B,1.023,2", "7,A", "8,,B,1,1"]
+        rows = [
+            ",".join(HEADER),
+            '1,"Кабель, USB", Техніка ,10.50,2',
+            "2,B,C,-1,2",
+            "3,A,B,1,-3",
+            "4,A,B,1,2.5",
+            "5,A,B,NaN,1",
+            "6,A,B,1.023,2",
+            "7,A",
+            "8,,B,1,1",
+        ]
         self.path.write_text("\n".join(rows), encoding="utf-8")
         with stream([self.path], self.stats) as items:
             valid = list(items)
@@ -87,5 +95,6 @@ class StreamTests(unittest.TestCase):
         lazy = run(self.path, False)
         self.assertEqual(eager[:2], lazy[:2])
         self.assertEqual(lazy[1], Stats(1000, 0, 2))
+
 
 pytestmark = pytest.mark.integration

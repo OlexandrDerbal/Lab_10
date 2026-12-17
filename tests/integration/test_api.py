@@ -64,8 +64,15 @@ async def test_purchase(api):
 
 
 async def test_validation(api):
-    for patch in [{}, {"price": -1}, {"quantity": True}, {"price": "1.234"},
-                  {"quantity": None}, {"quantity": -1}, {"id": 8}]:
+    for patch in [
+        {},
+        {"price": -1},
+        {"quantity": True},
+        {"price": "1.234"},
+        {"quantity": None},
+        {"quantity": -1},
+        {"id": 8},
+    ]:
         assert (await api.patch("/products/1", json=patch)).status_code == 422
     assert (await api.post("/products/1/purchase", json={"quantity": 0})).status_code == 422
     item = dict(name=" ", category_id=99, price=1, quantity=1)
@@ -95,9 +102,10 @@ async def test_retry(api):
             return httpx.Response(503)
         return httpx.Response(200, json=sample)
 
-    async with httpx.AsyncClient(transport=httpx.MockTransport(reply),
-                                 base_url="http://shop") as client:
-        row, = await batch(client, [1], asyncio.Semaphore(3), 1, 2)
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(reply), base_url="http://shop"
+    ) as client:
+        (row,) = await batch(client, [1], asyncio.Semaphore(3), 1, 2)
         assert (row.status, row.attempts, calls) == (200, 2, 2)
 
 
@@ -106,9 +114,10 @@ async def test_timeout():
         await asyncio.sleep(1)
         return httpx.Response(200)
 
-    async with httpx.AsyncClient(transport=httpx.MockTransport(slow),
-                                 base_url="http://shop") as client:
-        row, = await batch(client, [1], asyncio.Semaphore(3), 0.01, 1)
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(slow), base_url="http://shop"
+    ) as client:
+        (row,) = await batch(client, [1], asyncio.Semaphore(3), 0.01, 1)
         assert (row.status, row.attempts) == (504, 2)
 
 
@@ -123,7 +132,8 @@ async def test_semaphore():
         active -= 1
         return httpx.Response(404)
 
-    async with httpx.AsyncClient(transport=httpx.MockTransport(count),
-                                 base_url="http://shop") as client:
+    async with httpx.AsyncClient(
+        transport=httpx.MockTransport(count), base_url="http://shop"
+    ) as client:
         await batch(client, list(range(1, 10)), asyncio.Semaphore(3), 1, 0)
     assert peak == 3

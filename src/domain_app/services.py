@@ -11,8 +11,7 @@ class ConsoleNotifier:
 
 
 class CheckoutService:
-    def __init__(self, catalog: StoreCatalog, policy: DiscountPolicy,
-                 notifier: Notifier) -> None:
+    def __init__(self, catalog: StoreCatalog, policy: DiscountPolicy, notifier: Notifier) -> None:
         self.catalog = catalog
         self.policy = policy
         self.notifier = notifier

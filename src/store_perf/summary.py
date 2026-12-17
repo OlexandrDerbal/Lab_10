@@ -22,8 +22,10 @@ def main() -> None:
     with (OUT / "benchmark.csv").open(encoding="utf8") as file:
         for row in csv.DictReader(file):
             if row["size"] == "300000" and row["operation"] == "reprice":
-                print(f"{row['method']:16}{row['workers']:>5}"
-                      f"{float(row['mean_ms']):14.3f}{float(row['speedup']):12.3f}")
+                print(
+                    f"{row['method']:16}{row['workers']:>5}"
+                    f"{float(row['mean_ms']):14.3f}{float(row['speedup']):12.3f}"
+                )
 
 
 if __name__ == "__main__":

@@ -62,9 +62,12 @@ class CsvProcessor(BaseProcessor):
 
 
 class Processor:
-    def __init__(self, parser: Callable[[str], tuple[str, int]],
-                 validator: Callable[[tuple[str, int]], None],
-                 formatter: Callable[[tuple[str, int]], str]) -> None:
+    def __init__(
+        self,
+        parser: Callable[[str], tuple[str, int]],
+        validator: Callable[[tuple[str, int]], None],
+        formatter: Callable[[tuple[str, int]], str],
+    ) -> None:
         self.parser = parser
         self.validator = validator
         self.formatter = formatter

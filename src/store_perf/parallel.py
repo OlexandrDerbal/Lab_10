@@ -36,7 +36,7 @@ def threaded(n: int) -> ThreadPoolExecutor:
 
 def parallel(pool: Executor, rows: Catalog, n: int, op: str) -> int | list[int]:
     step = max(1, (len(rows) + n - 1) // n)
-    parts = (rows[i:i + step] for i in range(0, len(rows), step))
+    parts = (rows[i : i + step] for i in range(0, len(rows), step))
     if op == "stock":
         return sum(pool.map(stock, parts))
     if op == "reprice":

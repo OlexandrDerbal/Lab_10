@@ -41,8 +41,10 @@ def main(sizes: tuple[int, ...] = (10_000, 100_000, 500_000)) -> None:
                     tracemalloc.stop()
                 assert result == baseline == measured and result[0] == n
                 mode = "список" if eager else "потік"
-                print(f"{n:6}  {mode:7} {elapsed:11.5f} {peak/2**20:12.3f}"
-                      f" {result[1]:11}", flush=True)
+                print(
+                    f"{n:6}  {mode:7} {elapsed:11.5f} {peak / 2**20:12.3f} {result[1]:11}",
+                    flush=True,
+                )
 
 
 if __name__ == "__main__":

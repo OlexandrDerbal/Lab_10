@@ -51,10 +51,7 @@ def matches(**fields: str) -> Predicate:
         raise ValueError("Доступні поля name і category.")
 
     def check(p: Product) -> bool:
-        return all(
-            getattr(p, k).casefold() == v.strip().casefold()
-            for k, v in fields.items()
-        )
+        return all(getattr(p, k).casefold() == v.strip().casefold() for k, v in fields.items())
 
     return check
 

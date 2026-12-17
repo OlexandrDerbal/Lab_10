@@ -16,8 +16,9 @@ def atomic_output(target: Path) -> Iterator[IO[str]]:
     temp: Path | None = None
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
-        with NamedTemporaryFile("w", encoding="utf-8", dir=target.parent,
-                                suffix=".tmp", delete=False) as file:
+        with NamedTemporaryFile(
+            "w", encoding="utf-8", dir=target.parent, suffix=".tmp", delete=False
+        ) as file:
             temp = Path(file.name)
             yield file.file
             file.flush()
@@ -32,8 +33,13 @@ def atomic_output(target: Path) -> Iterator[IO[str]]:
 
 def serialize(item: InventoryItem) -> dict[str, str | int]:
     p = item.product
-    return {"product_id": p.id, "name": p.name, "category": p.category.name,
-            "price": f"{p.price.amount:.2f}", "quantity": item.quantity}
+    return {
+        "product_id": p.id,
+        "name": p.name,
+        "category": p.category.name,
+        "price": f"{p.price.amount:.2f}",
+        "quantity": item.quantity,
+    }
 
 
 def export(items: Iterable[InventoryItem], target: Path) -> int:

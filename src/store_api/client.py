@@ -13,8 +13,9 @@ async def fetch(client: httpx.AsyncClient, code: int, timeout: float) -> Product
     return ProductOut.model_validate(response.json())
 
 
-async def load(client: httpx.AsyncClient, code: int, gate: asyncio.Semaphore,
-               timeout: float, retries: int) -> Result:
+async def load(
+    client: httpx.AsyncClient, code: int, gate: asyncio.Semaphore, timeout: float, retries: int
+) -> Result:
     for attempt in range(1, retries + 2):
         try:
             async with gate:
@@ -37,8 +38,8 @@ async def load(client: httpx.AsyncClient, code: int, gate: asyncio.Semaphore,
     return Result(id=code, status=status, attempts=attempt)
 
 
-async def batch(client: httpx.AsyncClient, ids: list[int], gate: asyncio.Semaphore,
-                timeout: float, retries: int) -> list[Result]:
-    tasks = [asyncio.create_task(load(client, i, gate, timeout, retries))
-             for i in ids]
+async def batch(
+    client: httpx.AsyncClient, ids: list[int], gate: asyncio.Semaphore, timeout: float, retries: int
+) -> list[Result]:
+    tasks = [asyncio.create_task(load(client, i, gate, timeout, retries)) for i in ids]
     return list(await asyncio.gather(*tasks))

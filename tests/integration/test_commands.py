@@ -26,8 +26,9 @@ def test_composition_demo(capsys):
 
 
 def test_menu_summary(monkeypatch, capsys):
-    answers = iter(["2", "3", "4", "XYZ", "5", "Аудіо", "6", "7", "3",
-                    "9", "Техніка", "3", "m", "?", "0"])
+    answers = iter(
+        ["2", "3", "4", "XYZ", "5", "Аудіо", "6", "7", "3", "9", "Техніка", "3", "m", "?", "0"]
+    )
     monkeypatch.setattr("builtins.input", lambda _: next(answers))
     menu.main()
     out = capsys.readouterr().out
@@ -36,10 +37,15 @@ def test_menu_summary(monkeypatch, capsys):
     assert "Невідома команда" in out and out.count(menu.MENU) == 2
 
 
-@pytest.mark.parametrize("answers", [
-    ["1", ""], ["1", "Миша", "Аудіо", "-1"],
-    ["1", "Миша", "Аудіо", "5", "0.5"], ["7", "-1"],
-])
+@pytest.mark.parametrize(
+    "answers",
+    [
+        ["1", ""],
+        ["1", "Миша", "Аудіо", "-1"],
+        ["1", "Миша", "Аудіо", "5", "0.5"],
+        ["7", "-1"],
+    ],
+)
 def test_menu_recovers_invalid_data(answers, monkeypatch, capsys):
     values = iter(answers)
 
@@ -54,12 +60,17 @@ def test_menu_recovers_invalid_data(answers, monkeypatch, capsys):
     assert "Помилка:" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("args,expected", [
-    ([], "5912.00 грн"), (["--id", "2"], "Клавіатура"),
-    (["--id", "99"], "Збігів немає"), (["--first", "2"], "Виведено: 2"),
-    (["--category", "невідома"], "Позицій: 0"),
-    (["--low", "3"], "Позицій: 3"),
-])
+@pytest.mark.parametrize(
+    "args,expected",
+    [
+        ([], "5912.00 грн"),
+        (["--id", "2"], "Клавіатура"),
+        (["--id", "99"], "Збігів немає"),
+        (["--first", "2"], "Виведено: 2"),
+        (["--category", "невідома"], "Позицій: 0"),
+        (["--low", "3"], "Позицій: 3"),
+    ],
+)
 def test_stream_modes(tmp_path, monkeypatch, capsys, args, expected):
     source = tmp_path / "six.csv"
     generate(source, 6)
@@ -68,8 +79,9 @@ def test_stream_modes(tmp_path, monkeypatch, capsys, args, expected):
     assert expected in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("args", [["--batch", "0"], ["--low", "-1"],
-                                  ["--name", " "], ["--first", "0"], []])
+@pytest.mark.parametrize(
+    "args", [["--batch", "0"], ["--low", "-1"], ["--name", " "], ["--first", "0"], []]
+)
 def test_stream_bad_input(monkeypatch, args, tmp_path):
     monkeypatch.setattr(sys, "argv", ["store-stream", str(tmp_path / "missing"), *args])
     with pytest.raises(SystemExit) as exc:

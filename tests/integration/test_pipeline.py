@@ -17,7 +17,9 @@ def csv_path(tmp_path):
         "product_id,name,category,price,quantity\n"
         "1,Миша,Техніка,450.50,3\n"
         "2,Кабель,Аксесуари,95,2\n"
-        "3,Брак,Техніка,-1,4\n", encoding="utf-8")
+        "3,Брак,Техніка,-1,4\n",
+        encoding="utf-8",
+    )
     return source
 
 
@@ -26,8 +28,9 @@ def test_pipeline(tmp_path, csv_path, config_path):
     assert not target.exists()
     assert run(config_path) == 0
     records = json.loads(target.read_text(encoding="utf-8"))
-    assert records == [{"product_id": 1, "name": "Миша",
-                        "category": "Техніка", "price": "450.50", "quantity": 3}]
+    assert records == [
+        {"product_id": 1, "name": "Миша", "category": "Техніка", "price": "450.50", "quantity": 3}
+    ]
     log = (tmp_path / "logs/import.log").read_text(encoding="utf-8")
     assert "малий запас, ID 2" in log and "Рядок 4:" in log
 

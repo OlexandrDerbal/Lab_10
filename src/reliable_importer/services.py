@@ -26,8 +26,9 @@ def accepted(cfg: Config, stats: Stats, log: Logger) -> Generator[InventoryItem,
                 stats.valid += 1
                 if item.quantity < cfg.policy.minimum_stock:
                     stats.low += 1
-                    log.warning("Рядок %d: малий запас, ID %d, %d шт.",
-                                line, item.id, item.quantity)
+                    log.warning(
+                        "Рядок %d: малий запас, ID %d, %d шт.", line, item.id, item.quantity
+                    )
                 else:
                     yield item
 

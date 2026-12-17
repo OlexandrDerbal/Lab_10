@@ -34,5 +34,6 @@ def validate(row: dict[str, str], policy: Policy) -> InventoryItem:
         raise RecordValidationError("Ціна має бути від нуля з точністю до копійки")
     if qty < 0:
         raise RecordValidationError("Від’ємна кількість")
-    return from_data({"id": code, "name": name, "category": category,
-                      "price": price, "quantity": qty})
+    return from_data(
+        {"id": code, "name": name, "category": category, "price": price, "quantity": qty}
+    )

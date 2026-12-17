@@ -19,10 +19,11 @@ Catalog = tuple[Item, ...]
 
 def generate(size: int) -> Catalog:
     rng = Random(309)
-    return tuple(Item(f"{name} {i}", category, rng.randint(100, 200000),
-                      rng.randint(0, 100))
-                 for i in range(size)
-                 for name, category, _, _ in [SAMPLE[i % len(SAMPLE)]])
+    return tuple(
+        Item(f"{name} {i}", category, rng.randint(100, 200000), rng.randint(0, 100))
+        for i in range(size)
+        for name, category, _, _ in [SAMPLE[i % len(SAMPLE)]]
+    )
 
 
 def stock(rows: Catalog) -> int:

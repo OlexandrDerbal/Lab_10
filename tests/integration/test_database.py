@@ -127,11 +127,13 @@ def test_invalid_purchase(catalog):
 
 
 def test_constraints(catalog):
-    for sql in ["DELETE FROM categories WHERE id=1",
-                "UPDATE products SET category_id=999 WHERE id=1",
-                "UPDATE products SET quantity=-1 WHERE id=1",
-                "UPDATE products SET price=-1 WHERE id=1",
-                "INSERT INTO categories(name) VALUES ('Аудіо')"]:
+    for sql in [
+        "DELETE FROM categories WHERE id=1",
+        "UPDATE products SET category_id=999 WHERE id=1",
+        "UPDATE products SET quantity=-1 WHERE id=1",
+        "UPDATE products SET price=-1 WHERE id=1",
+        "INSERT INTO categories(name) VALUES ('Аудіо')",
+    ]:
         with pytest.raises(IntegrityError), catalog.begin() as s:
             s.execute(text(sql))
 
@@ -143,12 +145,12 @@ def test_migration(tmp_path):
     command.upgrade(cfg, "001")
     with closing(sqlite3.connect(path)) as db, db:
         db.execute("INSERT INTO categories(name) VALUES ('Аудіо')")
-        db.execute("INSERT INTO products(name,category_id,price,quantity) "
-                   "VALUES ('Радіо',1,18000,3)")
+        db.execute(
+            "INSERT INTO products(name,category_id,price,quantity) VALUES ('Радіо',1,18000,3)"
+        )
     command.upgrade(cfg, "head")
     with closing(sqlite3.connect(path)) as db:
-        assert db.execute("SELECT name, description FROM products").fetchone() == (
-            "Радіо", None)
+        assert db.execute("SELECT name, description FROM products").fetchone() == ("Радіо", None)
     command.downgrade(cfg, "001")
     with closing(sqlite3.connect(path)) as db:
         assert "description" not in [r[1] for r in db.execute("PRAGMA table_info(products)")]
@@ -160,8 +162,9 @@ def test_migration(tmp_path):
 
 def test_cli(factory, tmp_path, monkeypatch, capsys):
     def run(args, status=0):
-        monkeypatch.setattr(sys, "argv", ["store-db", "--db",
-                            str(tmp_path / "test.sqlite3"), *args.split()])
+        monkeypatch.setattr(
+            sys, "argv", ["store-db", "--db", str(tmp_path / "test.sqlite3"), *args.split()]
+        )
         assert main() == status
         return capsys.readouterr().out
 

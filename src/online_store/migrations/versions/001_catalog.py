@@ -1,4 +1,5 @@
 """Початкова схема магазину."""
+
 import sqlalchemy as sa
 from alembic import op
 
@@ -17,9 +18,12 @@ def upgrade() -> None:
         "products",
         sa.Column("id", sa.Integer, primary_key=True),
         sa.Column("name", sa.Text, nullable=False),
-        sa.Column("category_id", sa.Integer,
-                  sa.ForeignKey("categories.id", ondelete="RESTRICT"),
-                  nullable=False),
+        sa.Column(
+            "category_id",
+            sa.Integer,
+            sa.ForeignKey("categories.id", ondelete="RESTRICT"),
+            nullable=False,
+        ),
         sa.Column("price", sa.Integer, nullable=False),
         sa.Column("quantity", sa.Integer, nullable=False),
         sa.CheckConstraint("length(trim(name)) > 0"),

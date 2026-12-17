@@ -27,6 +27,8 @@ class Stats:
     exported: int = 0
 
     def __str__(self) -> str:
-        return (f"Усього {self.total}, коректних {self.valid}, "
-                f"помилок {self.invalid}, малий запас {self.low}, "
-                f"експортовано {self.exported}")
+        return (
+            f"Усього {self.total}, коректних {self.valid}, "
+            f"помилок {self.invalid}, малий запас {self.low}, "
+            f"експортовано {self.exported}"
+        )

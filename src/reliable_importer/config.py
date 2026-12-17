@@ -21,8 +21,7 @@ def validate_config(raw: object, path: Path) -> Config:
     data = section(raw, "version input output processing logging", "YAML")
     if type(data["version"]) is not int or data["version"] != 1:
         raise ConfigError("Потрібна версія схеми 1")
-    p = section(data["processing"], "minimum_stock skip_invalid categories",
-                "processing")
+    p = section(data["processing"], "minimum_stock skip_invalid categories", "processing")
     stock, skip = p["minimum_stock"], p["skip_invalid"]
     override = os.getenv("STORE_MIN_STOCK")
     if override is not None:
@@ -35,8 +34,10 @@ def validate_config(raw: object, path: Path) -> Config:
     if type(skip) is not bool:
         raise ConfigError("skip_invalid: потрібно true або false")
     names = p["categories"]
-    if not isinstance(names, list) or not names or not all(
-        isinstance(n, str) and n.strip() for n in names
+    if (
+        not isinstance(names, list)
+        or not names
+        or not all(isinstance(n, str) and n.strip() for n in names)
     ):
         raise ConfigError("Потрібен список непорожніх категорій")
     categories = tuple(n.strip() for n in names)
@@ -46,8 +47,7 @@ def validate_config(raw: object, path: Path) -> Config:
     if level not in ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"):
         raise ConfigError("Хибний рівень журналу")
     paths = []
-    for key, suffix in zip(("input", "output", "logging"),
-                           (".csv", ".json", ".log")):
+    for key, suffix in zip(("input", "output", "logging"), (".csv", ".json", ".log")):
         fields = "path level" if key == "logging" else "path"
         name = section(data[key], fields, key)["path"]
         if not isinstance(name, str) or not name.lower().endswith(suffix):
@@ -55,8 +55,7 @@ def validate_config(raw: object, path: Path) -> Config:
         paths.append((path.parent / name).resolve())
     if len(set(paths + [path.resolve()])) != 4:
         raise ConfigError("Шляхи файлів збігаються")
-    return Config(paths[0], paths[1], paths[2], level,
-                  Policy(stock, skip, categories))
+    return Config(paths[0], paths[1], paths[2], level, Policy(stock, skip, categories))
 
 
 def load_config(path: Path) -> Config:

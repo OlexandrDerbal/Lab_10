@@ -16,8 +16,9 @@ def test_product_created(item):
     assert item.product.price.amount == Decimal("450.50")
 
 
-@pytest.mark.parametrize("price", ["-0.01", "0.001", "NaN", "Infinity"],
-                         ids=["negative", "fraction", "nan", "infinite"])
+@pytest.mark.parametrize(
+    "price", ["-0.01", "0.001", "NaN", "Infinity"], ids=["negative", "fraction", "nan", "infinite"]
+)
 def test_bad_price(make_item, price):
     with pytest.raises(ValueError):
         make_item(price=price)

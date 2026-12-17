@@ -10,9 +10,14 @@ from .schemas import ProductCreate, ProductOut, ProductPatch, Receipt, Summary
 
 
 def view(p: Product) -> ProductOut:
-    return ProductOut(id=p.id, name=p.name, category_id=p.category_id,
-                      price=p.uah.quantize(Decimal("0.01")),
-                      quantity=p.quantity, description=p.description)
+    return ProductOut(
+        id=p.id,
+        name=p.name,
+        category_id=p.category_id,
+        price=p.uah.quantize(Decimal("0.01")),
+        quantity=p.quantity,
+        description=p.description,
+    )
 
 
 class Catalog:
@@ -22,7 +27,7 @@ class Catalog:
     def search(self, name: str, category: str, offset: int, limit: int) -> list[ProductOut]:
         with self.factory() as s:
             items = ProductRepository(s).search(name, category)
-            return [view(p) for p in items[offset:offset + limit]]
+            return [view(p) for p in items[offset : offset + limit]]
 
     def by_category(self, code: int) -> list[ProductOut]:
         with self.factory() as s:
@@ -69,5 +74,7 @@ class Catalog:
         with self.factory() as s:
             items = ProductRepository(s).search()
             prices = np.fromiter((p.price for p in items), np.int64, len(items))
-            return [{"id": item.id, "price_cents": price}
-                    for item, price in zip(items, changed(prices), strict=True)]
+            return [
+                {"id": item.id, "price_cents": price}
+                for item, price in zip(items, changed(prices), strict=True)
+            ]

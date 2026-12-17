@@ -24,7 +24,8 @@ class StoreCatalog:
         text = name.strip().casefold()
         key = category.strip().casefold()
         return [
-            item.product for item in self._repo.all()
+            item.product
+            for item in self._repo.all()
             if text in item.product.name.casefold()
             and (not key or item.product.category.name.casefold() == key)
         ]

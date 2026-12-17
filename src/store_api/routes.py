@@ -3,7 +3,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request
 
 from .client import batch
-from .schemas import Result, Code, ProductCreate, ProductOut, ProductPatch, Purchase, Receipt, Summary
+from .schemas import (
+    Result,
+    Code,
+    ProductCreate,
+    ProductOut,
+    ProductPatch,
+    Purchase,
+    Receipt,
+    Summary,
+)
 from .service import Catalog
 
 router = APIRouter(tags=["Магазин"])
@@ -17,9 +26,13 @@ Service = Annotated[Catalog, Depends(catalog)]
 
 
 @router.get("/products", summary="Пошук і фільтрація товарів")
-def products(service: Service, name: str = "", category: str = "",
-             offset: int = Query(0, ge=0),
-             limit: int = Query(20, ge=1, le=100)) -> list[ProductOut]:
+def products(
+    service: Service,
+    name: str = "",
+    category: str = "",
+    offset: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+) -> list[ProductOut]:
     return service.search(name, category, offset, limit)
 
 
@@ -59,9 +72,12 @@ def summary(service: Service) -> Summary:
 
 
 @router.get("/batch", summary="Паралельно отримати кілька товарів")
-async def many(request: Request, ids: Annotated[list[Code], Query(min_length=1, max_length=20)],
-               timeout: float = Query(2.0, gt=0, le=10),
-               retries: int = Query(2, ge=0, le=3)) -> list[Result]:
+async def many(
+    request: Request,
+    ids: Annotated[list[Code], Query(min_length=1, max_length=20)],
+    timeout: float = Query(2.0, gt=0, le=10),
+    retries: int = Query(2, ge=0, le=3),
+) -> list[Result]:
     state = request.app.state
     return await batch(state.client, ids, state.gate, timeout, retries)
 

@@ -13,8 +13,7 @@ from .pipeline import stream
 
 
 def show(p: Item) -> None:
-    print(f"#{p.product_id} {p.name} | {p.category} | "
-          f"{p.price:.2f} грн | {p.quantity} шт.")
+    print(f"#{p.product_id} {p.name} | {p.category} | {p.price:.2f} грн | {p.quantity} шт.")
 
 
 def main() -> None:
@@ -54,16 +53,20 @@ def main() -> None:
                 report = aggregate(items, args.batch)
                 print(f"Позицій: {report.positions} | Пакетів: {report.parts}")
                 for name, group in report.groups.items():
-                    print(f"{name}: {group.positions} поз. | {group.units} шт. "
-                          f"| {group.value:.2f} грн")
+                    print(
+                        f"{name}: {group.positions} поз. | {group.units} шт. "
+                        f"| {group.value:.2f} грн"
+                    )
                 print(f"Вартість залишків: {report.value:.2f} грн")
                 if report.best:
                     print("Найдорожчий товар:")
                     show(report.best)
     except (OSError, ValueError, csv.Error, OverflowError) as error:
         parser.error(str(error))
-    print(f"Прочитано: {stats.total} | Хибний формат: {stats.malformed} "
-          f"| Хибні значення: {stats.invalid}")
+    print(
+        f"Прочитано: {stats.total} | Хибний формат: {stats.malformed} "
+        f"| Хибні значення: {stats.invalid}"
+    )
 
 
 if __name__ == "__main__":

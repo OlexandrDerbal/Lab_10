@@ -40,9 +40,13 @@ def create_app(path: Path | None = None, base_url: str | None = None) -> FastAPI
         finally:
             engine.dispose()
 
-    app = FastAPIOffline(title="Інтернет-магазин", version=version("online-store"),
-                         description="Каталог товарів та облік запасів",
-                         lifespan=lifespan)
+    app = FastAPIOffline(
+        title="Інтернет-магазин",
+        version=version("online-store"),
+        description="Каталог товарів та облік запасів",
+        lifespan=lifespan,
+    )
+
     @app.exception_handler(LookupError)
     async def missing(request: Request, exc: LookupError) -> JSONResponse:
         return JSONResponse({"detail": str(exc)}, status_code=404)
@@ -55,8 +59,12 @@ def create_app(path: Path | None = None, base_url: str | None = None) -> FastAPI
     def health(request: Request) -> JSONResponse:
         try:
             with request.app.state.factory() as session:
-                session.execute(text("SELECT p.description FROM products p "
-                                     "JOIN categories c ON c.id=p.category_id LIMIT 1"))
+                session.execute(
+                    text(
+                        "SELECT p.description FROM products p "
+                        "JOIN categories c ON c.id=p.category_id LIMIT 1"
+                    )
+                )
         except SQLAlchemyError:
             log.error("Схема магазину недоступна")
             return JSONResponse({"status": "unavailable"}, status_code=503)

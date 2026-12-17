@@ -30,8 +30,7 @@ def seed(session: Session) -> None:
 
 
 def show(p: Product) -> None:
-    print(f"{p.id} | {p.name:12} | {p.category.name:10} | "
-          f"{p.uah:7.2f} грн | {p.quantity} шт.")
+    print(f"{p.id} | {p.name:12} | {p.category.name:10} | {p.uah:7.2f} грн | {p.quantity} шт.")
 
 
 def parser() -> argparse.ArgumentParser:
@@ -87,8 +86,14 @@ def execute(args: argparse.Namespace, factory: sessionmaker[Session]) -> None:
     elif action == "find":
         rows = find_products(args.db, args.name, args.category)
         for row in rows:
-            print(row["id"], row["name"], row["category"],
-                  f"{Decimal(row['price']) / 100:.2f} грн", row["quantity"], "шт.")
+            print(
+                row["id"],
+                row["name"],
+                row["category"],
+                f"{Decimal(row['price']) / 100:.2f} грн",
+                row["quantity"],
+                "шт.",
+            )
         print("Знайдено:", len(rows))
     else:
         with factory.begin() as session:
@@ -106,8 +111,15 @@ def execute(args: argparse.Namespace, factory: sessionmaker[Session]) -> None:
             elif action == "category":
                 print("Код категорії:", CategoryRepository(session).add(args.name).id)
             elif action == "add":
-                show(repo.add(args.name, args.category_id, Decimal(args.price),
-                              args.quantity, args.description))
+                show(
+                    repo.add(
+                        args.name,
+                        args.category_id,
+                        Decimal(args.price),
+                        args.quantity,
+                        args.description,
+                    )
+                )
             elif action == "get":
                 product = repo.get(args.code)
                 show(product)

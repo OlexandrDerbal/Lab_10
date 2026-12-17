@@ -40,8 +40,7 @@ def early(path: Path, eager: bool) -> None:
             first = next(matches, None)
     elapsed = perf_counter() - start
     assert first and first.product_id == 2
-    print(f"{'eager' if eager else 'lazy':6} {stats.total:9} "
-          f"{first.product_id:5} {elapsed:13.7f}")
+    print(f"{'eager' if eager else 'lazy':6} {stats.total:9} {first.product_id:5} {elapsed:13.7f}")
 
 
 def main() -> None:
@@ -69,8 +68,10 @@ def main() -> None:
                     tracemalloc.stop()
                 assert measured[:2] == baseline
                 mode = "eager" if eager else "lazy"
-                print(f"{n:6}  {mode:5} {total:11.5f} {peak/2**20:10.3f} "
-                      f"{delay*1000:13.4f}", flush=True)
+                print(
+                    f"{n:6}  {mode:5} {total:11.5f} {peak / 2**20:10.3f} {delay * 1000:13.4f}",
+                    flush=True,
+                )
         generate(path, 1_000_000)
         print("Режим  Прочитано    ID        Час, с")
         early(path, True)

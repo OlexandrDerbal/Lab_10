@@ -56,23 +56,44 @@ def main():
         (folder / "test_probe.py").write_text(TESTS, encoding="utf-8")
 
         def check(pattern, expected):
-            args = [sys.executable, "-m", "pytest", "-q", "--tb=no", "-k",
-                    pattern, "--cov=probe", "--cov-branch",
-                    "--cov-report=json:probe.json"]
+            args = [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "--tb=no",
+                "-k",
+                pattern,
+                "--cov=probe",
+                "--cov-branch",
+                "--cov-report=json:probe.json",
+            ]
             result = subprocess.run(args, cwd=folder, capture_output=True, text=True)
             if result.returncode not in expected:
                 raise RuntimeError(result.stdout + result.stderr)
             print(pattern, result.stdout.strip().splitlines()[-1])
             return json.loads((folder / "probe.json").read_text())["totals"]
 
-        for name, codes in [("weak or two or third", (0,)),
-                            ("strong or two or third", (1,)),
-                            ("two", (0,)), ("two or third", (0,))]:
+        for name, codes in [
+            ("weak or two or third", (0,)),
+            ("strong or two or third", (1,)),
+            ("two", (0,)),
+            ("two or third", (0,)),
+        ]:
             stats = check(name, codes)
-            print("  Рядки", stats["covered_lines"], "/", stats["num_statements"],
-                  "| Гілки", stats["covered_branches"], "/", stats["num_branches"])
-        module.write_text(CODE.replace("100 + percent", "100 - percent") +
-                          "\n# Виправлено\n", encoding="utf-8")
+            print(
+                "  Рядки",
+                stats["covered_lines"],
+                "/",
+                stats["num_statements"],
+                "| Гілки",
+                stats["covered_branches"],
+                "/",
+                stats["num_branches"],
+            )
+        module.write_text(
+            CODE.replace("100 + percent", "100 - percent") + "\n# Виправлено\n", encoding="utf-8"
+        )
         check("strong", (0,))
         check("random_bad", (0, 1))
         check("fixed", (0,))

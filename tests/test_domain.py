@@ -19,15 +19,12 @@ class DomainTests(unittest.TestCase):
         self.mouse = self.catalog.get(1)
         self.keyboard = self.catalog.get(2)
         self.out = Recorder()
-        self.service = CheckoutService(
-            self.catalog, PercentageDiscount(10), self.out
-        )
+        self.service = CheckoutService(self.catalog, PercentageDiscount(10), self.out)
 
     def test_catalog(self) -> None:
         self.assertEqual(self.catalog.value, Money(Decimal(5912)))
         self.assertEqual(self.catalog.most_expensive(), self.keyboard.product)
-        self.assertEqual(self.catalog.search("миш", "ТЕХНІКА"),
-                         [self.mouse.product])
+        self.assertEqual(self.catalog.search("миш", "ТЕХНІКА"), [self.mouse.product])
         self.assertEqual(len(self.catalog.search(category="аудіо")), 2)
         self.assertEqual(self.catalog.search("сканер"), [])
 
@@ -96,5 +93,6 @@ class DomainTests(unittest.TestCase):
         for processor in (custom, CsvProcessor()):
             with self.assertRaises(ValueError):
                 processor.process("Миша,-1")
+
 
 pytestmark = pytest.mark.integration

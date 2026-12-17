@@ -1,4 +1,5 @@
 """Перевірки відмов у тимчасовому каталозі."""
+
 from typing import Any
 
 import csv
@@ -17,8 +18,7 @@ from .validators import integer
 
 
 def chaining() -> None:
-    csv_text = ("student_id,name,group,grade,email\n"
-                "1,Anna,PI-21,wrong,anna@example.com\n")
+    csv_text = "student_id,name,group,grade,email\n1,Anna,PI-21,wrong,anna@example.com\n"
     row = next(csv.DictReader(io.StringIO(csv_text)))
     try:
         float(row["grade"])
@@ -69,8 +69,7 @@ def check_config(folder: Path, cfg: Path, text: str) -> None:
         ("Немає config.yaml", None, 1),
         ("Синтаксис YAML", "input: [", 1),
         ("Немає input", text.replace("input:", "other:"), 1),
-        ("minimum_grade = 150", text.replace("minimum_stock: 3",
-                                             "minimum_grade: 150"), 1),
+        ("minimum_grade = 150", text.replace("minimum_stock: 3", "minimum_grade: 150"), 1),
         ("minimum_stock = -1", text.replace("stock: 3", "stock: -1"), 1),
         ("Немає CSV", text.replace("products.csv", "absent.csv"), 1),
         ("Нова папка", text.replace("output/", "new/"), 0),

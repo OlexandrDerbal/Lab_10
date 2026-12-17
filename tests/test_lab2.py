@@ -16,8 +16,7 @@ class AnalysisTests(unittest.TestCase):
         self.items = sample_products()
 
     def test_groups(self) -> None:
-        self.assertEqual(ops.categories(self.items),
-                         {"техніка", "аудіо", "аксесуари"})
+        self.assertEqual(ops.categories(self.items), {"техніка", "аудіо", "аксесуари"})
         for key, group in ops.group_items(self.items).items():
             self.assertEqual(len(group), ops.counts(self.items)[key])
             self.assertEqual(len(group), 2)
@@ -26,8 +25,7 @@ class AnalysisTests(unittest.TestCase):
         out = StringIO()
         with redirect_stdout(out):
             result = subtotals(items=self.items)
-        self.assertEqual(result, {"техніка": 3002, "аудіо": 1700,
-                                  "аксесуари": 1210})
+        self.assertEqual(result, {"техніка": 3002, "аудіо": 1700, "аксесуари": 1210})
         self.assertEqual(sum(result.values()), stock_value(self.items))
         self.assertEqual(subtotals.__name__, "subtotals")
         self.assertIn("мкс", out.getvalue())

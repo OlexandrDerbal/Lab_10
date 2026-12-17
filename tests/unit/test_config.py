@@ -25,12 +25,18 @@ def test_invalid_env(monkeypatch, config_path):
     assert isinstance(caught.value.__cause__, ValueError)
 
 
-@pytest.mark.parametrize("key,value", [
-    ("processing.categories", []), ("processing.categories", ["A", "a"]),
-    ("logging.level", "ALL"), ("processing.minimum_stock", -1),
-    ("input.path", "file.txt"), ("output.path", 1),
-    ("processing.skip_invalid", 1),
-])
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("processing.categories", []),
+        ("processing.categories", ["A", "a"]),
+        ("logging.level", "ALL"),
+        ("processing.minimum_stock", -1),
+        ("input.path", "file.txt"),
+        ("output.path", 1),
+        ("processing.skip_invalid", 1),
+    ],
+)
 def test_invalid_yaml_values(yaml_text, key, value, tmp_path):
     data = yaml.safe_load(yaml_text)
     section, field = key.split(".")
@@ -45,13 +51,19 @@ def test_missing_config(tmp_path):
     assert isinstance(caught.value.__cause__, FileNotFoundError)
 
 
-@pytest.mark.parametrize("field,value", [
-    ("product_id", "1_0"), ("quantity", "1.5"), ("price", "-0.01"),
-    ("price", "NaN"), ("category", "Інше"), ("name", " "),
-])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("product_id", "1_0"),
+        ("quantity", "1.5"),
+        ("price", "-0.01"),
+        ("price", "NaN"),
+        ("category", "Інше"),
+        ("name", " "),
+    ],
+)
 def test_malformed_record(config_path, field, value):
-    row = dict(product_id="1", name="Миша", category="Техніка",
-               price="20", quantity="3")
+    row = dict(product_id="1", name="Миша", category="Техніка", price="20", quantity="3")
     row[field] = value
     with pytest.raises(RecordValidationError):
         validate(row, load_config(config_path).policy)

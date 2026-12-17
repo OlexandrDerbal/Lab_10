@@ -1,4 +1,5 @@
 """Встановлення схеми без залежності від каталогу вихідного коду."""
+
 import argparse
 from alembic import command
 from alembic.config import Config

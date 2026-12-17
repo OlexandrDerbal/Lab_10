@@ -30,9 +30,11 @@ def parse(rows: Iterable[list[str]], stats: Stats) -> Iterator[Fields]:
             stats.malformed += 1
             continue
         code, name, category, price, qty = row
-        if not (re.fullmatch(r"[0-9]{1,12}", code)
-                and re.fullmatch(r"-?[0-9]{1,12}([.][0-9]{1,2})?", price)
-                and re.fullmatch(r"-?[0-9]{1,10}", qty)):
+        if not (
+            re.fullmatch(r"[0-9]{1,12}", code)
+            and re.fullmatch(r"-?[0-9]{1,12}([.][0-9]{1,2})?", price)
+            and re.fullmatch(r"-?[0-9]{1,10}", qty)
+        ):
             stats.malformed += 1
             continue
         yield int(code), name, category, Decimal(price), int(qty)

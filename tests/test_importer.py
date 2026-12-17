@@ -68,9 +68,13 @@ class ImportTests(unittest.TestCase):
         self.assertEqual(json.loads(self.target.read_text()), [])
 
     def test_invalid_settings(self) -> None:
-        for settings in ["input: [", "[]", self.text.replace("true", '"false"'),
-                         self.text.replace("stock: 3", "stock: -2"),
-                         self.text.replace("version: 1", "version: 2")]:
+        for settings in [
+            "input: [",
+            "[]",
+            self.text.replace("true", '"false"'),
+            self.text.replace("stock: 3", "stock: -2"),
+            self.text.replace("version: 1", "version: 2"),
+        ]:
             self.cfg.write_text(settings, encoding="utf-8")
             with self.assertRaises(ConfigError):
                 load_config(self.cfg)
@@ -86,12 +90,12 @@ class ImportTests(unittest.TestCase):
             atomic(self.root, self.cfg)
 
     def test_zero_and_extra_field(self) -> None:
-        self.source.write_text(",".join(HEADER) +
-                               '\n1,"Миша, USB",Техніка,0,0\n2,B,Аудіо,2,5,X',
-                               encoding="utf-8")
-        self.cfg.write_text(self.text.replace("stock: 3", "stock: 0"),
-                            encoding="utf-8")
+        self.source.write_text(
+            ",".join(HEADER) + '\n1,"Миша, USB",Техніка,0,0\n2,B,Аудіо,2,5,X', encoding="utf-8"
+        )
+        self.cfg.write_text(self.text.replace("stock: 3", "stock: 0"), encoding="utf-8")
         self.assertIn("коректних 1, помилок 1", self.execute(0))
         self.assertIn("Миша, USB", self.target.read_text(encoding="utf-8"))
+
 
 pytestmark = pytest.mark.integration

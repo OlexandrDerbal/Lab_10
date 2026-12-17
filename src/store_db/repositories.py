@@ -50,12 +50,23 @@ class ProductRepository:
     def __init__(self, session: Session):
         self.session = session
 
-    def add(self, name: str, category_id: int, price: Decimal,
-            quantity: int, description: str | None = None) -> Product:
+    def add(
+        self,
+        name: str,
+        category_id: int,
+        price: Decimal,
+        quantity: int,
+        description: str | None = None,
+    ) -> Product:
         if type(quantity) is not int or quantity < 0:
             raise ValueError("Хибна кількість")
-        obj = Product(name=text(name), category_id=category_id,
-                      price=cents(price), quantity=quantity, description=description)
+        obj = Product(
+            name=text(name),
+            category_id=category_id,
+            price=cents(price),
+            quantity=quantity,
+            description=description,
+        )
         self.session.add(obj)
         self.session.flush()
         return obj
@@ -84,11 +95,11 @@ class ProductRepository:
     def search(self, name: str = "", category: str = "") -> list[Product]:
         query = select(Product).options(joinedload(Product.category))
         if name.strip():
-            query = query.where(func.instr(func.fold(Product.name),
-                                           name.strip().casefold()) > 0)
+            query = query.where(func.instr(func.fold(Product.name), name.strip().casefold()) > 0)
         if category.strip():
             query = query.join(Product.category).where(
-                func.fold(Category.name) == category.strip().casefold())
+                func.fold(Category.name) == category.strip().casefold()
+            )
         return list(self.session.scalars(query.order_by(Product.id)))
 
     def stock_value(self) -> Decimal:
@@ -102,8 +113,10 @@ class ProductRepository:
     def decrease(self, code: int, units: int) -> int | None:
         if type(units) is not int or units <= 0:
             raise ValueError("Потрібна додатна кількість")
-        stmt = (update(Product)
-                .where(Product.id == code, Product.quantity >= units)
-                .values(quantity=Product.quantity - units)
-                .returning(Product.quantity))
+        stmt = (
+            update(Product)
+            .where(Product.id == code, Product.quantity >= units)
+            .values(quantity=Product.quantity - units)
+            .returning(Product.quantity)
+        )
         return self.session.scalar(stmt)

@@ -16,8 +16,7 @@ class Category(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(Text, unique=True)
-    products: Mapped[list[Product]] = relationship(
-        back_populates="category", passive_deletes="all")
+    products: Mapped[list[Product]] = relationship(back_populates="category", passive_deletes="all")
 
 
 class Product(Base):
@@ -31,7 +30,8 @@ class Product(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(Text)
     category_id: Mapped[int] = mapped_column(
-        ForeignKey("categories.id", ondelete="RESTRICT"), index=True)
+        ForeignKey("categories.id", ondelete="RESTRICT"), index=True
+    )
     price: Mapped[int]  # ціла кількість копійок
     quantity: Mapped[int]
     description: Mapped[str | None] = mapped_column(Text)

@@ -87,8 +87,7 @@ def main() -> None:
             elif command == "9":
                 key = read_text("Категорія: ")
                 limit = number("Поріг кількості: ")
-                show(ops.select(products, ops.matches(category=key),
-                                ops.below(limit)))
+                show(ops.select(products, ops.matches(category=key), ops.below(limit)))
             elif command == "m":
                 print(MENU)
             else:

@@ -16,16 +16,21 @@ def make_catalog() -> StoreCatalog:
     assert isinstance(repo, Repository)
     catalog = StoreCatalog(repo)
     for code, (name, category, price, qty) in enumerate(SAMPLE, 1):
-        catalog.add(from_data({"id": code, "name": name, "category": category,
-                               "price": price, "quantity": qty}))
+        catalog.add(
+            from_data(
+                {"id": code, "name": name, "category": category, "price": price, "quantity": qty}
+            )
+        )
     return catalog
 
 
 def main() -> None:
     catalog = make_catalog()
     for p in catalog.search():
-        print(f"{p.id} {p.name:12} {p.category.name:10} "
-              f"{str(p.price):>12}   {catalog.get(p.id).quantity} шт.")
+        print(
+            f"{p.id} {p.name:12} {p.category.name:10} "
+            f"{str(p.price):>12}   {catalog.get(p.id).quantity} шт."
+        )
     print("Вартість запасів:", catalog.value)
     print("Пошук «МИШ»:", [p.name for p in catalog.search("МИШ")])
     print("Техніка:", [p.name for p in catalog.search(category="Техніка")])

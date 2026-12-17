@@ -15,8 +15,9 @@ else:
         with engine.connect() as connection:
             connection.exec_driver_sql("PRAGMA foreign_keys = ON")
             connection.commit()
-            context.configure(connection=connection, target_metadata=Base.metadata,
-                              render_as_batch=True)
+            context.configure(
+                connection=connection, target_metadata=Base.metadata, render_as_batch=True
+            )
             with context.begin_transaction():
                 context.run_migrations()
     finally:
