@@ -64,3 +64,8 @@ async def many(request: Request, ids: Annotated[list[Code], Query(min_length=1, 
                retries: int = Query(2, ge=0, le=3)) -> list[Result]:
     state = request.app.state
     return await batch(state.client, ids, state.gate, timeout, retries)
+
+
+@router.get("/price-preview", summary="Ціни після підвищення на 5 % у копійках")
+def preview(service: Service) -> list[dict[str, int]]:
+    return service.preview()

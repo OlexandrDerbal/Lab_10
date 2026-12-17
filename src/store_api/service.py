@@ -60,3 +60,14 @@ class Catalog:
             best = repo.most_expensive()
             total = repo.stock_value().quantize(Decimal("0.01"))
             return Summary(stock_value=total, most_expensive=view(best) if best else None)
+
+    def preview(self) -> list[dict[str, int]]:
+        """Прогноз цін у копійках без запису змін у базу."""
+        import numpy as np
+        from store_perf.vector import changed
+
+        with self.factory() as s:
+            items = ProductRepository(s).search()
+            prices = np.fromiter((p.price for p in items), np.int64, len(items))
+            return [{"id": item.id, "price_cents": price}
+                    for item, price in zip(items, changed(prices), strict=True)]
