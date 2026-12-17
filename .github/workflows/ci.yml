@@ -1,0 +1,63 @@
+name: Online Store CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy src
+      - run: pytest -v --cov=src --cov-branch --cov-fail-under=80
+      - name: Build wheel and sdist
+        run: |
+          python -m build
+          twine check --strict dist/*
+          ls -lh dist
+      - name: Install and verify wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          source "$RUNNER_TEMP/clean/bin/activate"
+          python -m pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          python -m pip check
+          store-init --demo
+          store-db list
+          python -c "from online_store.api import app; assert app.version == '1.0.0'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: online-store-1.0.0
+          path: dist/*
+          if-no-files-found: error
+
+  docker:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker image
+        run: |
+          docker compose config --quiet
+          docker build -t online-store:1.0.0 .
+          docker image ls online-store
+      - name: Verify API and persistent volume
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 100
+          docker compose ps
+          curl -fsS http://127.0.0.1:8000/health
+          docker compose exec -T shop python -c "import os; assert os.getuid() == 10001"
+          python scripts/smoke.py buy
+          docker compose down
+          docker compose up -d --no-build --wait --wait-timeout 100
+          python scripts/smoke.py verify
+      - if: always()
+        run: |
+          docker compose logs
+          docker compose down
